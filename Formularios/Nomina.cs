@@ -138,19 +138,14 @@ namespace Nomina
         }
         private void ActualizarTotales()
         {
-            //Ruta del archivo JSON que contiene los valores de las horas
             string path = "valores_horas.json";
             decimal valorRegular = 0, valorOvertime = 0, valorDouble = 0;
 
-            //Verifica si el archivo JSON existe
             if (File.Exists(path))
             {
-                // Lee el contenido del archivo JSON
                 var json = File.ReadAllText(path);
                 
                 var valores = JsonConvert.DeserializeObject<HorasEmpleado>(json);
-
-                //Asigna los valores deserializados a las variables correspondientes
                 valorRegular = valores?.ValorRegular ?? 0; 
                 valorOvertime = valores?.ValorOvertime ?? 0; 
                 valorDouble = valores?.ValorDouble ?? 0; 
@@ -160,13 +155,10 @@ namespace Nomina
             //Recorre todas las filas del dgv
             foreach (DataGridViewRow row in dgvInformacion.Rows)
             {
-                //if que ignora las filas nuevas sin datos
                 if (row.IsNewRow) continue;
 
-                //Variables para almacenar las horas de cada tipo
                 decimal horasReg = 0, horasOT = 0, horasD = 0;
 
-                //Convierte los valores de las celdas correspondientes a numeros decimales
                 decimal.TryParse(row.Cells["Column4"].Value?.ToString(), out horasReg); 
                 decimal.TryParse(row.Cells["Column5"].Value?.ToString(), out horasOT); 
                 decimal.TryParse(row.Cells["Column6"].Value?.ToString(), out horasD);  
@@ -174,13 +166,8 @@ namespace Nomina
                 //Calcula el total
                 decimal total = (horasReg * valorRegular) + (horasOT * valorOvertime) + (horasD * valorDouble);
 
-                //Permite temporalmente la edición de la columna total
                 row.Cells["Total"].ReadOnly = false;
-
-                //Pone el total calculado a la columna total y lo formatea con dos decimales
                 row.Cells["Total"].Value = total.ToString("0.00");
-
-                //Hace la columna total que sea solo lectura
                 row.Cells["Total"].ReadOnly = true;
             } 
         }
