@@ -54,7 +54,7 @@ namespace Nomina
                 if (package.Workbook.Worksheets.Count == 0)
                 {
                     MessageBox.Show("El archivo de Excel no contiene hojas de trabajo.");
-                    return; //En caso que no haya hojas
+                    return; 
                 }
 
                 ExcelWorksheet worksheet = package.Workbook.Worksheets[0];
