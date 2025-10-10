@@ -13,10 +13,19 @@ namespace Nomina
     public partial class Nomina : Form
     {
         List<string> columnas;
+        private bool excelCargado = false;
+
         public Nomina()
         {
             InitializeComponent();
             columnas = new List<string>();
+            columnas.Add("EE");
+            columnas.Add("Nombre");
+            columnas.Add("Apellido");
+            columnas.Add("Rg. Hrs");
+            columnas.Add("OT. Hrs.");
+            columnas.Add("D Hrs.");
+            columnas.Add("Total");
         }
 
         private void importarExcelToolStripMenuItem_Click(object sender, EventArgs e)
@@ -46,6 +55,7 @@ namespace Nomina
             if (!Path.GetExtension(path).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
             {
                 MessageBox.Show("Seleccionar un archivo valido");
+                excelCargado = false;
                 return;
             }
 
@@ -160,7 +170,7 @@ namespace Nomina
         {
             if (!excelCargado)
             {
-                MessageBox.Show("Primero debe cargar un archivo Excel antes de ingresar el valor de las horas.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Primero debe cargar un archivo Excel antes de ingresar el valor de las horas", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             var frmHoras = new Horas("");
