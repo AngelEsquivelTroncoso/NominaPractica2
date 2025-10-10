@@ -59,13 +59,13 @@ namespace Nomina
 
                 ExcelWorksheet worksheet = package.Workbook.Worksheets[0];
 
-                // Leer los encabezados de columna
+                
                 foreach (var col in columnas)
                 {
                     dt.Columns.Add(col);
                 }
 
-                // Leer las filas de datos
+                
                 int rowCount = 0;
                 for (int i = 3; i < worksheet.Dimension.End.Row; i++)
                 {
@@ -105,7 +105,7 @@ namespace Nomina
                 }
             }
 
-            // Si llegó hasta aquí, la carga fue exitosa
+            
             excelCargado = true;
         }
 
