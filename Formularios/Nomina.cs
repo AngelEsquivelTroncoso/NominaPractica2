@@ -53,19 +53,17 @@ namespace Nomina
             {
                 if (package.Workbook.Worksheets.Count == 0)
                 {
-                    MessageBox.Show("El archivo de Excel no contiene hojas de trabajo.");
-                    return; //En caso que no haya hojas
+                    MessageBox.Show("El archivo de Excel no contiene hojas de trabajo");
+                    excelCargado = false;
+                    return; 
                 }
 
                 ExcelWorksheet worksheet = package.Workbook.Worksheets[0];
 
-                // Leer los encabezados de columna
                 foreach (var col in columnas)
                 {
                     dt.Columns.Add(col);
                 }
-
-                // Leer las filas de datos
                 int rowCount = 0;
                 for (int i = 3; i < worksheet.Dimension.End.Row; i++)
                 {
@@ -94,7 +92,6 @@ namespace Nomina
                     dt.Rows.Add(row);
                 }
             }
-            // Mostrar los datos en el DataGridView
             dgvInformacion.Rows.Add(dt.Rows.Count);
 
             for (int i = 0; i < dt.Rows.Count; i++)
@@ -104,8 +101,6 @@ namespace Nomina
                     dgvInformacion.Rows[i].Cells[j].Value = dt.Rows[i][j].ToString();
                 }
             }
-
-            // Si llegó hasta aquí, la carga fue exitosa
             excelCargado = true;
         }
 
