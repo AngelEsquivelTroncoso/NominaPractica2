@@ -24,7 +24,6 @@ namespace Nomina
             if (ofdExcel.ShowDialog() == DialogResult.OK)
             {
                 string archivo = ofdExcel.FileName;
-                //MessageBox.Show("Archivo seleccionado: " + archivo);
                 CargarExcel(archivo);
             }
         }
