@@ -4,15 +4,9 @@ using NominaPractica2.Formularios;
 using OfficeOpenXml;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-
 
 namespace Nomina
 {
@@ -23,13 +17,6 @@ namespace Nomina
         {
             InitializeComponent();
             columnas = new List<string>();
-            columnas.Add("EE");
-            columnas.Add("Nombre");
-            columnas.Add("Apellido");
-            columnas.Add("Rg. Hrs");
-            columnas.Add("OT. Hrs.");
-            columnas.Add("D Hrs.");
-            columnas.Add("Total");
         }
 
         private void importarExcelToolStripMenuItem_Click(object sender, EventArgs e)
@@ -39,7 +26,6 @@ namespace Nomina
                 string archivo = ofdExcel.FileName;
                 //MessageBox.Show("Archivo seleccionado: " + archivo);
                 CargarExcel(archivo);
-
             }
         }
 
@@ -108,8 +94,6 @@ namespace Nomina
                     }
                     dt.Rows.Add(row);
                 }
-
-
             }
             // Mostrar los datos en el DataGridView
             dgvInformacion.Rows.Add(dt.Rows.Count);
@@ -120,13 +104,14 @@ namespace Nomina
                 {
                     dgvInformacion.Rows[i].Cells[j].Value = dt.Rows[i][j].ToString();
                 }
-
             }
+
+            // Si llegó hasta aquí, la carga fue exitosa
+            excelCargado = true;
         }
 
         private string[] SepararNombre(string nombreCompleto)
         {
-
             string[] partes = nombreCompleto.Split(',');
             if (partes.Length >= 2)
             {
@@ -136,6 +121,7 @@ namespace Nomina
             }
             return partes;
         }
+
         private void ActualizarTotales()
         {
             string path = "valores_horas.json";
@@ -144,14 +130,13 @@ namespace Nomina
             if (File.Exists(path))
             {
                 var json = File.ReadAllText(path);
-                
+
                 var valores = JsonConvert.DeserializeObject<HorasEmpleado>(json);
-                valorRegular = valores?.ValorRegular ?? 0; 
-                valorOvertime = valores?.ValorOvertime ?? 0; 
-                valorDouble = valores?.ValorDouble ?? 0; 
+                valorRegular = valores?.ValorRegular ?? 0;
+                valorOvertime = valores?.ValorOvertime ?? 0;
+                valorDouble = valores?.ValorDouble ?? 0;
             }
 
-            
             //Recorre todas las filas del dgv
             foreach (DataGridViewRow row in dgvInformacion.Rows)
             {
@@ -159,9 +144,9 @@ namespace Nomina
 
                 decimal horasReg = 0, horasOT = 0, horasD = 0;
 
-                decimal.TryParse(row.Cells["Column4"].Value?.ToString(), out horasReg); 
-                decimal.TryParse(row.Cells["Column5"].Value?.ToString(), out horasOT); 
-                decimal.TryParse(row.Cells["Column6"].Value?.ToString(), out horasD);  
+                decimal.TryParse(row.Cells["Column4"].Value?.ToString(), out horasReg);
+                decimal.TryParse(row.Cells["Column5"].Value?.ToString(), out horasOT);
+                decimal.TryParse(row.Cells["Column6"].Value?.ToString(), out horasD);
 
                 //Calcula el total
                 decimal total = (horasReg * valorRegular) + (horasOT * valorOvertime) + (horasD * valorDouble);
@@ -169,7 +154,7 @@ namespace Nomina
                 row.Cells["Total"].ReadOnly = false;
                 row.Cells["Total"].Value = total.ToString("0.00");
                 row.Cells["Total"].ReadOnly = true;
-            } 
+            }
         }
 
         private void dgvInformacion_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -179,6 +164,11 @@ namespace Nomina
 
         private void cargarHorasToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            if (!excelCargado)
+            {
+                MessageBox.Show("Primero debe cargar un archivo Excel antes de ingresar el valor de las horas.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             var frmHoras = new Horas("");
             frmHoras.ShowDialog();
             ActualizarTotales();
